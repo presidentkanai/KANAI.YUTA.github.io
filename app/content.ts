@@ -42,7 +42,7 @@ export const socials = [
 
 // About Me の年表。planned: true は「これからの予定」。
 export const timeline = [
-  { date: "2005.07", title: "誕生", detail: "千葉県にて誕生。" },
+  { date: "2005.07", title: "誕生", detail: "埼玉県にて誕生。" },
   {
     date: "2015.04",
     title: "陸上を始める",

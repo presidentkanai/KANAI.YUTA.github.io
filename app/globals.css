@@ -1,26 +1,202 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---- 色とフォント（ここを変えるとサイト全体に反映されます） ---- */
+@theme {
+  --color-bg: #0c1018; /* ページの背景：紺がかった黒 */
+  --color-line: #2a3342; /* 罫線・枠線 */
+  --color-paper: #f4f5f7; /* 白いカードやボタン、基本の文字色 */
+  --color-ink: #0c1018; /* 白地の上の文字 */
+  --color-muted: #9aa4b2; /* 補助的な文字 */
+  --color-accent: #ef4444; /* レーシングレッド */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans:
+    var(--font-noto-sans-jp), "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", Meiryo, sans-serif;
+  --font-display: var(--font-archivo), var(--font-noto-sans-jp), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---- 共通パーツ ---- */
+
+/* 左右の余白をそろえる入れ物 */
+@utility shell {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* 幅広・太字の見出し */
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* 中くらいの見出し */
+@utility heading {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+/* 輪郭だけの文字。線を先に描いて背景色で塗り、内側の重なりを隠す */
+@utility outline-text {
+  color: var(--color-bg);
+  -webkit-text-stroke: 0.028em var(--color-paper);
+  paint-order: stroke fill;
+}
+
+/* 枠線だけのピル */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.3rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* 白いピル型ボタン */
+@utility button-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.7rem 1.6rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:hover {
+    background: var(--color-accent);
+    color: #fff;
+  }
+}
+
+/* ---- トップページの大きなロゴ文字 ---- */
+.wordmark {
+  /* 10文字が画面幅ちょうどに収まる大きさ */
+  font-size: calc((min(100vw, 100rem) - 1.5rem) / var(--wordmark-ratio));
+  --wordmark-ratio: 7.9;
+}
+
+@media (width >= 48rem) {
+  .wordmark {
+    font-size: calc((min(100vw, 100rem) - 3rem) / var(--wordmark-ratio));
+  }
+}
+
+.wordmark-dot {
+  color: var(--color-accent);
+  -webkit-text-stroke-color: var(--color-accent);
+}
+
+/* ---- イントロ（虹色のロゴが横切る演出） ---- */
+.intro-overlay {
+  /* JavaScript が動かなかった場合でも、数秒後には必ず消える保険 */
+  animation: intro-failsafe 0.01s linear 8s forwards;
+}
+
+/* すでに再生済みのときは最初から出さない */
+html[data-intro="done"] .intro-overlay {
+  display: none;
+}
+
+.intro-rainbow {
+  background: linear-gradient(
+    90deg,
+    #ff3b3b,
+    #ff9a1f,
+    #ffe81a,
+    #3dff7c,
+    #2fc1ff,
+    #7d6bff,
+    #d65cff,
+    #ff3b3b
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rainbow-shimmer 4s linear infinite;
+}
+
+@keyframes rainbow-shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes intro-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ---- ページを開いたときのフェードイン ---- */
+.page-enter {
+  animation: page-enter 0.5s ease-out both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .intro-rainbow {
+    animation: none;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

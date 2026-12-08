@@ -1,171 +1,120 @@
-"use client";
-import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Cpu, Trophy, Globe } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { ArrowUpRight } from "lucide-react";
+import heroPhoto from "./images/hero.webp";
+import Intro from "./Intro";
+import { goals, pages, site } from "./content";
 
 export default function Home() {
-  const [showIntro, setShowIntro] = useState(true);
-  const [mounted, setMounted] = useState(false); // マウント状態を管理
-  const [animationProps, setAnimationProps] = useState<{
-    initial: any;
-    animate: any;
-  } | null>(null);
-
-  useEffect(() => {
-    setMounted(true); // ブラウザで読み込まれたことを確認
-
-    // window（画面サイズ）は useEffect の中だけで使う
-    const height = typeof window !== "undefined" ? window.innerHeight * 1.5 : 1000;
-    const width = typeof window !== "undefined" ? window.innerWidth * 1.5 : 2000;
-
-    const animationVariants = [
-      // 1. 左から右
-      { initial: { x: "-100vw", y: 0 }, animate: { x: "100vw", y: 0 } },
-      // 2. 右から左
-      { initial: { x: "100vw", y: 0 }, animate: { x: "-100vw", y: 0 } },
-      // 3. 上から下
-      { initial: { x: 0, y: -height }, animate: { x: 0, y: height } },
-      // 4. 下から上
-      { initial: { x: 0, y: height }, animate: { x: 0, y: -height } },
-    ];
-
-    const randomIndex = Math.floor(Math.random() * animationVariants.length);
-    setAnimationProps(animationVariants[randomIndex]);
-
-    const timer = setTimeout(() => {
-      setShowIntro(false);
-    }, 5500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  const cards = [
-    {
-      title: "About Me",
-      gridClass: "md:col-span-2",
-      bgClass: "bg-gradient-to-br from-blue-50/50 to-white",
-      icon: <Globe className="text-blue-600" size={24} />,
-      link: "/about"
-    },
-    {
-      title: "Class",
-      gridClass: "md:col-span-1",
-      bgClass: "bg-white",
-      icon: <Trophy className="text-yellow-600" size={24} />,
-      link: "/class"
-    },
-    {
-      title: "Main Project",
-      gridClass: "md:col-span-1",
-      bgClass: "bg-white",
-      icon: <Cpu className="text-red-600" size={24} />,
-      link: "/othello"
-    },
-    {
-      title: "Vision",
-      gridClass: "md:col-span-2",
-      bgClass: "bg-red-50/50",
-      icon: <ExternalLink className="text-red-500" size={24} />,
-      link: "/vision"
-    }
-  ];
-
-  // マウントされる前、またはアニメーション設定が決まる前は何も出さない（エラー防止）
-  if (!mounted) return <div className="min-h-screen bg-white" />;
-
   return (
-    <div className="min-h-screen bg-white font-sans overflow-x-hidden relative">
-      <AnimatePresence>
-        {showIntro && animationProps && (
-          <motion.div
-            key="intro"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-white overflow-hidden"
-          >
-            <motion.div
-              initial={animationProps.initial}
-              animate={animationProps.animate}
-              transition={{ duration: 5, ease: "linear" }}
-              className="whitespace-nowrap"
-            >
-              <h1 
-                className="text-[18vw] md:text-[12vw] font-black tracking-tighter uppercase animate-rainbow-shimmer text-center"
-                style={{
-                  background: "linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000)",
-                  backgroundSize: "200% auto",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                KANAI.YUTA
-              </h1>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <>
+      <Intro />
 
-      {/* メインコンテンツ */}
-      {!showIntro && (
-        <motion.div
-          key="content"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="p-6 md:p-20 lg:p-24 max-w-6xl mx-auto"
-        >
-          <header className="mb-12 md:mb-20 space-y-4">
-            <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-slate-950 tracking-tighter leading-[0.8]">
-              KANAI<span className="text-red-600">.</span>YUTA
-            </h1>
-            <div className="flex flex-wrap items-center gap-3 md:gap-4">
-              <span className="px-2 py-0.5 bg-red-50 border border-red-200 text-red-600 text-[10px] font-bold rounded-full">
-                CIT 2027
-              </span>
-              <p className="text-xs md:text-lg tracking-[0.15em] md:tracking-[0.2em] uppercase text-slate-400 font-medium">
-                Motorsport / Web3 / AI
+      <main className="shell">
+        {/* 写真とプロフィール */}
+        <section className="grid gap-3 pt-3 lg:grid-cols-2">
+          <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem]">
+            <Image
+              src={heroPhoto}
+              alt="雪山で虹色のミラーゴーグルをかけた Yuta Kanai のセルフィー"
+              fill
+              sizes="(min-width: 64rem) 50vw, 100vw"
+              placeholder="blur"
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+            />
+          </div>
+
+          <div className="flex flex-col justify-between gap-12 rounded-2xl border border-line p-5 md:p-8">
+            <div>
+              <span className="pill text-muted">{site.badge}</span>
+              <h1 className="heading mt-5 text-[clamp(2.25rem,4.4vw,4rem)]">
+                {site.name}
+              </h1>
+              <p className="mt-2 text-[clamp(1.25rem,2.3vw,2rem)] leading-snug text-muted">
+                {site.school}
+                <br />
+                {site.department}
               </p>
             </div>
-          </header>
 
-          <main className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-            {cards.map((card, index) => (
-              <Link href={card.link} key={index} className={`${card.gridClass} w-full`}>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ y: -5, borderColor: "#dc2626" }}
-                  className={`p-8 md:p-10 rounded-3xl border border-slate-100 flex flex-col justify-between transition-all min-h-[200px] md:min-h-[280px] h-full cursor-pointer shadow-sm hover:shadow-md ${card.bgClass}`}
-                >
-                  <div className="flex justify-between items-start mb-6">
-                    <div className="p-2 md:p-3 bg-white/80 rounded-2xl shadow-sm">{card.icon}</div>
-                    <ExternalLink size={16} className="text-slate-300" />
-                  </div>
-                  <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-950 tracking-tighter uppercase leading-[0.9] break-words">
-                    {card.title}
-                  </h3>
-                </motion.div>
-              </Link>
+            <ul className="border-t border-line">
+              {pages.map((page) => (
+                <li key={page.href} className="border-b border-line">
+                  <Link
+                    href={page.href}
+                    className="group flex items-center justify-between gap-4 py-3"
+                  >
+                    <span className="text-lg md:text-xl">{page.name}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-paper px-3.5 py-1.5 text-sm text-ink transition-colors group-hover:bg-accent group-hover:text-white">
+                      {page.action}
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 画面幅いっぱいのロゴ文字（飾り） */}
+        <p
+          aria-hidden="true"
+          className="wordmark display outline-text py-4 text-center whitespace-nowrap select-none md:py-6"
+        >
+          KANAI<span className="wordmark-dot">.</span>YUTA
+        </p>
+
+        {/* 自己紹介 */}
+        <section className="grid gap-8 border-t border-line py-14 md:py-24 lg:grid-cols-2">
+          <h2 className="heading text-[clamp(2.25rem,4.4vw,4rem)]">
+            Hi, I&apos;m Yuta.
+          </h2>
+          <div>
+            <ul className="flex flex-wrap gap-2">
+              {site.interests.map((interest) => (
+                <li key={interest} className="pill">
+                  {interest}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 max-w-[36em] md:text-lg md:leading-9">
+              {site.intro}
+            </p>
+            <a href="#connect" className="button-pill mt-8">
+              SNSでつながる
+            </a>
+          </div>
+        </section>
+
+        {/* 目標 */}
+        <section className="rounded-[2rem] bg-paper p-6 text-ink md:p-10">
+          <h2 className="heading text-4xl md:text-5xl">Vision</h2>
+          <ul className="mt-8 border-t border-ink/15">
+            {goals.map((goal) => (
+              <li
+                key={goal.id}
+                className="grid gap-3 border-b border-ink/15 py-6 md:py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-end"
+              >
+                <p className="display text-[clamp(1.75rem,5.2vw,4.75rem)]">
+                  {goal.title}
+                </p>
+                <p className="text-ink/70 md:text-lg lg:text-right">
+                  {goal.subtitle}
+                </p>
+              </li>
             ))}
-          </main>
-
-          <footer className="mt-16 md:mt-24 pt-8 border-t border-slate-100 text-center text-[10px] md:text-xs tracking-widest uppercase text-slate-400">
-            &copy; 2026 Yuta Kanai. All Rights Reserved.
-          </footer>
-        </motion.div>
-      )}
-
-      <style jsx global>{`
-        @keyframes rainbow-shimmer {
-          0% { background-position: 0% center; }
-          100% { background-position: 200% center; }
-        }
-        .animate-rainbow-shimmer {
-          animation: rainbow-shimmer 4s linear infinite;
-        }
-      `}</style>
-    </div>
+          </ul>
+          <Link
+            href="/vision"
+            className="mt-8 inline-flex items-center gap-1 rounded-full bg-ink px-6 py-3 text-[0.9375rem] font-medium text-paper transition-colors hover:bg-accent"
+          >
+            目標を見る
+            <ArrowUpRight size={16} />
+          </Link>
+        </section>
+      </main>
+    </>
   );
 }

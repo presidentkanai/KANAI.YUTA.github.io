@@ -1,65 +1,48 @@
-"use client";
-import { motion } from "framer-motion";
-import Link from "next/link";
-import { ArrowLeft, Rocket, Flag } from "lucide-react";
+import type { Metadata } from "next";
+import { Flag, Rocket } from "lucide-react";
+import PageShell from "../PageShell";
+import { goals } from "../content";
 
-export default function Vision() {
-  const goals = [
-    {
-      title: "BUILD THE WORLD'S NO.1 COMPANY",
-      subtitle: "世界で一番有名な起業を作成する",
-      description: "既存の枠組みに捉われず、テクノロジーと情熱を武器に、世界中の人々が知る革新的な企業を立ち上げます。",
-      icon: <Rocket size={40} className="text-red-600" />
-    },
-    {
-      title: "F1 MOTORSPORT TEAM",
-      subtitle: "Formula Oneへの挑戦",
-      description: "自らのチームでモータースポーツの最高峰、F1へ参戦。勝負の世界で最速を証明するチームを構築します。",
-      icon: <Flag size={40} className="text-slate-950" />
-    }
-  ];
+export const metadata: Metadata = {
+  title: "Vision",
+};
 
+const icons = {
+  company: Rocket,
+  f1: Flag,
+};
+
+export default function VisionPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-800 p-8 md:p-24 max-w-5xl mx-auto font-sans">
-      <Link href="/" className="group flex items-center gap-2 text-sm text-red-600 font-bold mb-12 hover:opacity-70 transition-all w-fit">
-        <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-        Back to Home
-      </Link>
-      
-      <motion.article 
-        initial={{ opacity: 0, y: 20 }} 
-        animate={{ opacity: 1, y: 0 }}
-        className="space-y-16"
-      >
-        <h1 className="text-5xl md:text-8xl font-black text-slate-950 tracking-tighter uppercase leading-none">
-          My<br/>Vision
-        </h1>
-
-        <div className="space-y-24 pt-12">
-          {goals.map((goal, i) => (
-            <motion.section 
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.3 }}
-              className="group border-l-4 border-slate-100 pl-8 md:pl-16 space-y-4 hover:border-red-600 transition-colors"
+    <PageShell title="My Vision">
+      <div className="border-t border-line">
+        {goals.map((goal) => {
+          const Icon = icons[goal.id as keyof typeof icons];
+          return (
+            <section
+              key={goal.id}
+              className="grid gap-6 border-b border-line py-10 md:py-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-12"
             >
-              <div className="mb-6 opacity-50 group-hover:opacity-100 transition-opacity">
-                {goal.icon}
+              <div>
+                <span className="grid size-14 place-items-center rounded-full bg-paper text-ink">
+                  <Icon size={26} aria-hidden="true" />
+                </span>
+                <h2 className="display mt-6 text-[clamp(2rem,6vw,5.5rem)]">
+                  {goal.title}
+                </h2>
               </div>
-              <h2 className="text-3xl md:text-6xl font-black text-slate-950 tracking-tighter leading-tight">
-                {goal.title}
-              </h2>
-              <p className="text-red-600 font-bold text-lg md:text-xl tracking-wider">
-                {goal.subtitle}
-              </p>
-              <p className="text-slate-500 text-lg md:text-2xl max-w-2xl font-medium leading-relaxed">
-                {goal.description}
-              </p>
-            </motion.section>
-          ))}
-        </div>
-      </motion.article>
-    </div>
+              <div>
+                <p className="text-lg font-bold text-accent md:text-xl">
+                  {goal.subtitle}
+                </p>
+                <p className="mt-3 max-w-[36em] text-muted md:text-lg">
+                  {goal.description}
+                </p>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </PageShell>
   );
 }
